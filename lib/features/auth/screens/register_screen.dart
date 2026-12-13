@@ -181,7 +181,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 24),
                 _methodButton(
-                  icon: Icons.phone_in_talk_outlined,
+                  icon: Icons.phone_rounded,
                   title: tr('Звонок'),
                   subtitle: tr('Робот позвонит и продиктует код'),
                   onTap: () {
