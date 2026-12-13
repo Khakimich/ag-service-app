@@ -420,8 +420,8 @@ class _MaxRegistrationScreenState extends State<MaxRegistrationScreen> {
           child: Column(
             children: [
               RadioListTile<String>(
-                title: Text('SMS'),
-                subtitle: Text(tr('Код в SMS-сообщении')),
+                title: Text(tr('Звонок')),
+                subtitle: Text(tr('Робот позвонит и продиктует код')),
                 value: 'sms',
               ),
               RadioListTile<String>(

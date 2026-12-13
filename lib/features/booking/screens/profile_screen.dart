@@ -903,7 +903,7 @@ class _VerifyPhoneDialogState extends State<_VerifyPhoneDialog> {
                 TextFormField(
                   controller: _codeCtrl,
                   decoration: InputDecoration(
-                    hintText: tr('Код из SMS'),
+                    hintText: tr('Код из звонка'),
                     prefixIcon: Icon(Icons.lock_outline),
                   ),
                   keyboardType: TextInputType.number,

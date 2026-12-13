@@ -181,9 +181,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 24),
                 _methodButton(
-                  icon: Icons.sms_outlined,
-                  title: 'SMS',
-                  subtitle: tr('Получить код в SMS'),
+                  icon: Icons.phone_in_talk_outlined,
+                  title: tr('Звонок'),
+                  subtitle: tr('Робот позвонит и продиктует код'),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     _sendCode('sms');
@@ -309,7 +309,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         SnackBar(
           content: Text(
             channel == 'sms'
-                ? tr('Код отправлен по SMS')
+                ? tr('Сейчас поступит звонок — робот продиктует код')
                 : tr('Код отправлен через Telegram'),
           ),
         ),
@@ -1078,7 +1078,7 @@ app@autogrom.ru''',
 
               Text(
                 _channel == 'sms'
-                    ? tr('Введите код из SMS')
+                    ? tr('Введите код, продиктованный роботом')
                     : tr('Введите код из Telegram'),
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
@@ -1197,7 +1197,7 @@ app@autogrom.ru''',
                             ? tr('Телефон подтверждён через MAX')
                             : _channel == 'telegram'
                             ? tr('Телефон подтверждён через Telegram')
-                            : tr('Телефон подтверждён по SMS'),
+                            : tr('Телефон подтверждён звонком'),
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),

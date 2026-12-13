@@ -660,9 +660,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
               channelCard(
                 value: 'sms',
-                title: 'SMS',
-                subtitle: tr('Получить код в SMS-сообщении'),
-                icon: 'assets/icons/auth/sms.svg',
+                title: tr('Звонок'),
+                subtitle: tr('Робот позвонит и продиктует код'),
+                icon: 'assets/icons/auth/phone.svg',
               ),
             ] else ...[
               const SizedBox(height: 18),
