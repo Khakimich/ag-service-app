@@ -12,6 +12,7 @@ import 'package:mobile/features/booking/data/booking_repository.dart'; // AG_UI2
 import 'package:mobile/models/service.dart'; // AG_UI2
 import 'package:mobile/features/my_cars/screens/car_form_screen.dart'; // AG_UI2
 import 'package:flutter/material.dart';
+import '../../../core/new_year.dart'; // AG_NY1
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -119,7 +120,8 @@ class _HomeScreenState extends State<HomeScreen>
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: GlassBackground(
-        child: SafeArea(
+        child: Stack(fit: StackFit.expand, children: [ // AG_NY1
+        SafeArea(
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
@@ -132,6 +134,11 @@ class _HomeScreenState extends State<HomeScreen>
                   children: [
                     _header(),
                     const SizedBox(height: 18),
+
+                    if (agNewYearSeason()) ...[ // AG_NY1
+                      const AgNewYearGreeting(),
+                      const SizedBox(height: 14),
+                    ],
 
                     _referralBankCard(),
                     const SizedBox(height: 12),
@@ -172,6 +179,8 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           ),
         ),
+        if (agNewYearSeason()) const Positioned.fill(child: AgSnow()), // AG_NY1
+        ]),
       ),
     );
   }
