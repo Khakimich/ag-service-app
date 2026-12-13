@@ -35,11 +35,13 @@ import '../models/booking_with_details.dart';
 import '../models/ag_news_item.dart';
 import '../models/chat_conversation.dart';
 import 'main_shell.dart';
+import 'captcha_dialog.dart'; // AG_CAPTCHA1
 import '../features/park/park_join_screen.dart'; // AG_PARK1
 import '../features/services_hub/services_hub.dart'; // AG_SVCHUB1
 import '../features/garage/garage.dart'; // AG_RENT1
 
 GoRouter createAppRouter(AuthProvider authProvider) => GoRouter(
+  navigatorKey: rootNavigatorKey, // AG_CAPTCHA1
   initialLocation: '/',
   refreshListenable: authProvider,
   redirect: (context, state) {

@@ -1,4 +1,6 @@
 import '../../../core/api_client.dart';
+import '../../../core/captcha_dialog.dart'; // AG_CAPTCHA1
+import '../../../core/i18n.dart';
 import '../../../models/user.dart';
 
 class AuthResult {
@@ -83,8 +85,32 @@ class AuthRepository {
   // ОТПРАВКА SMS-КОДА
   // ============================================================
 
+  // AG_CAPTCHA1: коды по звонку/SMS отправляются только после капчи.
+  // При ответе 428 (неверные цифры) показывается новая картинка, до 3 попыток.
+  bool _needsCaptcha(String channel) => channel == 'sms' || channel == 'call';
+
+  Future<dynamic> _postWithCaptcha(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    String? error;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final captcha = await askCaptcha(_api, error: error);
+      if (captcha == null) {
+        throw ApiException(0, tr('Проверка отменена'));
+      }
+      try {
+        return await _api.post(path, {...body, ...captcha});
+      } on ApiException catch (e) {
+        if (e.statusCode != 428) rethrow;
+        error = tr('Неверные цифры, попробуйте ещё раз');
+      }
+    }
+    throw ApiException(428, tr('Неверные цифры с картинки'));
+  }
+
   Future<void> sendOtp(String phone) async {
-    await _api.post('/api/auth/otp/send', {'phone': phone.trim()});
+    await _postWithCaptcha('/api/auth/otp/send', {'phone': phone.trim()});
   }
 
   // ============================================================
@@ -106,10 +132,10 @@ class AuthRepository {
     String phone,
     String channel,
   ) async {
-    final data = await _api.post('/api/auth/phone/send', {
-      'phone': phone.trim(),
-      'channel': channel,
-    });
+    final body = {'phone': phone.trim(), 'channel': channel};
+    final data = _needsCaptcha(channel)
+        ? await _postWithCaptcha('/api/auth/phone/send', body)
+        : await _api.post('/api/auth/phone/send', body);
 
     return Map<String, dynamic>.from(data as Map);
   }
@@ -236,12 +262,15 @@ class AuthRepository {
     required String phone,
     required String channel,
   }) async {
-    final data = await _api.post('/api/auth/max/register/phone/send', {
+    final body = {
       'link_request_id': linkRequestId,
       'client_secret': clientSecret,
       'phone': phone.trim(),
       'channel': channel,
-    });
+    };
+    final data = _needsCaptcha(channel)
+        ? await _postWithCaptcha('/api/auth/max/register/phone/send', body)
+        : await _api.post('/api/auth/max/register/phone/send', body);
 
     return Map<String, dynamic>.from(data as Map);
   }
@@ -313,11 +342,11 @@ class AuthRepository {
     required String login,
     required String channel,
   }) async {
+    final body = {'login': login.trim(), 'channel': channel};
     final data =
-        await _api.post('/api/auth/password/reset/start', {
-              'login': login.trim(),
-              'channel': channel,
-            })
+        (_needsCaptcha(channel)
+                ? await _postWithCaptcha('/api/auth/password/reset/start', body)
+                : await _api.post('/api/auth/password/reset/start', body))
             as Map<String, dynamic>;
 
     return data['request_id'] as String;
