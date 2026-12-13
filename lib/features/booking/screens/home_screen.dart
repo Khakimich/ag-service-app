@@ -230,7 +230,7 @@ class _HomeScreenState extends State<HomeScreen>
     void openProfile() => auth.isLoggedIn ? context.go('/profile') : context.push('/login');
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SizedBox(height: 6),
+      SizedBox(height: agNewYearSeason() ? 16 : 6), // AG_NY5: место для шапки
       Row(children: [
         AgNewYearLogo( // AG_NY2
           child: ClipRRect(
