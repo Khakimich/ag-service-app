@@ -13,12 +13,19 @@ class ApiException implements Exception {
 
 class ApiClient {
   ApiClient({String? baseUrl})
-    : baseUrl =
-          baseUrl ??
-          const String.fromEnvironment(
-            'API_BASE_URL',
-            defaultValue: 'https://api.autogrom-group.com',
-          );
+    : baseUrl = baseUrl ?? defaultBaseUrl;
+
+  // AG_SAMEORIGIN1: веб-версия на app.autogrom.ru ходит в API через свой домен
+  // (app.autogrom.ru/api → тот же сервер). Так она работает, даже если
+  // домен api.autogrom-group.com у клиента заблокирован провайдером/антивирусом.
+  static String get defaultBaseUrl {
+    const env = String.fromEnvironment('API_BASE_URL');
+    if (env.isNotEmpty) return env;
+    if (kIsWeb && Uri.base.host == 'app.autogrom.ru') {
+      return 'https://app.autogrom.ru';
+    }
+    return 'https://api.autogrom-group.com';
+  }
 
   final String baseUrl;
 

@@ -1,3 +1,4 @@
+import '../../../core/api_client.dart'; // AG_SAMEORIGIN1
 import 'package:flutter/foundation.dart' show kIsWeb; // AG_WEATHER2
 import 'package:geolocator/geolocator.dart'; // AG_WEATHER2
 import 'package:http/http.dart' as http; // AG_HDR_E
@@ -2937,7 +2938,7 @@ class _AgWeatherState extends State<_AgWeather> {
       int? code;
       try {
         final r = await http
-            .get(Uri.parse('https://api.autogrom-group.com/api/weather?lat=${lat.toStringAsFixed(2)}&lon=${lon.toStringAsFixed(2)}'))
+            .get(Uri.parse('${ApiClient.defaultBaseUrl}/api/weather?lat=${lat.toStringAsFixed(2)}&lon=${lon.toStringAsFixed(2)}'))
             .timeout(const Duration(seconds: 8));
         final j = jsonDecode(r.body) as Map<String, dynamic>;
         t = (j['temperature'] as num).round();
