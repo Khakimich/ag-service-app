@@ -67,6 +67,7 @@ flutter:
     - assets/icons/bonus_levels/
     - assets/logo.png
     - assets/icons/auth/
+    - assets/icons/newyear/ # AG_NY2
     - assets/icons/services/
     - assets/icons/services/categories/
     - assets/icons/profile/

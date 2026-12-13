@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'i18n.dart';
 
@@ -38,10 +39,14 @@ class AgNewYearGreeting extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          const Positioned(
-            right: -18,
-            top: -18,
-            child: Icon(Icons.ac_unit, size: 120, color: Color(0x26FFFFFF)),
+          Positioned(
+            right: -16,
+            top: -16,
+            child: Opacity(
+              opacity: 0.16,
+              child: SvgPicture.asset('assets/icons/newyear/snowflake.svg',
+                  width: 120, height: 120),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
@@ -50,8 +55,8 @@ class AgNewYearGreeting extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.celebration_rounded,
-                        color: Color(0xFFFFD60A), size: 22),
+                    SvgPicture.asset('assets/icons/newyear/tree.svg',
+                        width: 26, height: 30),
                     const SizedBox(width: 8),
                     Text(
                       '$year',
@@ -173,4 +178,34 @@ class _SnowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SnowPainter old) => old.t != t;
+}
+
+
+/// Логотип с шапкой Деда Мороза (в новогодний сезон).
+class AgNewYearLogo extends StatelessWidget {
+  const AgNewYearLogo({super.key, required this.child, this.size = 44});
+
+  final Widget child;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!agNewYearSeason()) return child;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(clipBehavior: Clip.none, children: [
+        child,
+        Positioned(
+          left: -size * 0.16,
+          top: -size * 0.42,
+          child: Transform.rotate(
+            angle: -0.28,
+            child: SvgPicture.asset('assets/icons/newyear/santa_hat.svg',
+                width: size * 0.78),
+          ),
+        ),
+      ]),
+    );
+  }
 }

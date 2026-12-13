@@ -232,9 +232,11 @@ class _HomeScreenState extends State<HomeScreen>
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 6),
       Row(children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: Image.asset('assets/logo.png', width: 44, height: 44, fit: BoxFit.cover),
+        AgNewYearLogo( // AG_NY2
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Image.asset('assets/logo.png', width: 44, height: 44, fit: BoxFit.cover),
+          ),
         ),
         const SizedBox(width: 10),
         Expanded(
