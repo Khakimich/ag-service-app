@@ -48,8 +48,15 @@ class AgNewYearGreeting extends StatelessWidget {
                   width: 120, height: 120),
             ),
           ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: 34,
+            child: AgGarland(),
+          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+            padding: const EdgeInsets.fromLTRB(18, 38, 18, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -197,15 +204,127 @@ class AgNewYearLogo extends StatelessWidget {
       child: Stack(clipBehavior: Clip.none, children: [
         child,
         Positioned(
-          left: -size * 0.16,
-          top: -size * 0.42,
+          left: -size * 0.2,
+          top: -size * 0.3,
           child: Transform.rotate(
-            angle: -0.28,
+            angle: -0.38,
             child: SvgPicture.asset('assets/icons/newyear/santa_hat.svg',
-                width: size * 0.78),
+                width: size * 0.72),
           ),
         ),
       ]),
     );
   }
+}
+
+
+/// Гирлянда: провод провисает дугами, лампочки мигают по очереди.
+class AgGarland extends StatefulWidget {
+  const AgGarland({super.key, this.sags = 5});
+
+  final int sags;
+
+  @override
+  State<AgGarland> createState() => _AgGarlandState();
+}
+
+class _AgGarlandState extends State<AgGarland>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (_, __) => CustomPaint(
+            size: Size.infinite,
+            painter: _GarlandPainter(widget.sags, _c.value),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GarlandPainter extends CustomPainter {
+  _GarlandPainter(this.sags, this.t);
+
+  final int sags;
+  final double t; // 0..1
+
+  static const _colors = [
+    Color(0xFFFF3B30),
+    Color(0xFFFFD60A),
+    Color(0xFF34C759),
+    Color(0xFF0A84FF),
+    Color(0xFFFF9F0A),
+  ];
+
+  Offset _q(Offset a, Offset c, Offset b, double u) => Offset(
+        (1 - u) * (1 - u) * a.dx + 2 * (1 - u) * u * c.dx + u * u * b.dx,
+        (1 - u) * (1 - u) * a.dy + 2 * (1 - u) * u * c.dy + u * u * b.dy,
+      );
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final wire = Paint()
+      ..color = const Color(0xFF3E5C3A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    final step = size.width / sags;
+    const top = 2.0;
+    final sag = size.height * 0.55;
+    final path = Path()..moveTo(0, top);
+    final bulbs = <Offset>[];
+    for (var i = 0; i < sags; i++) {
+      final a = Offset(i * step, top);
+      final b = Offset((i + 1) * step, top);
+      final c = Offset(a.dx + step / 2, top + sag * 2);
+      path.quadraticBezierTo(c.dx, c.dy, b.dx, b.dy);
+      for (final u in const [0.2, 0.5, 0.8]) {
+        bulbs.add(_q(a, c, b, u));
+      }
+    }
+    canvas.drawPath(path, wire);
+
+    final glow = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+    final cap = Paint()..color = const Color(0xFF2B3A2A);
+    final bulb = Paint();
+    for (var i = 0; i < bulbs.length; i++) {
+      final p = bulbs[i];
+      final color = _colors[i % _colors.length];
+      // мигают волной: у каждой лампочки своя фаза
+      final phase = (t * 2 * math.pi) + i * 0.9;
+      final on = 0.55 + 0.45 * (0.5 + 0.5 * math.sin(phase));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: p + const Offset(0, 2), width: 4, height: 4),
+          const Radius.circular(1),
+        ),
+        cap,
+      );
+      final center = p + const Offset(0, 8);
+      glow.color = color.withValues(alpha: 0.55 * on);
+      canvas.drawCircle(center, 7, glow);
+      bulb.color = color.withValues(alpha: on);
+      canvas.drawOval(
+        Rect.fromCenter(center: center, width: 7, height: 10),
+        bulb,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GarlandPainter old) => old.t != t;
 }
