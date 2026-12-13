@@ -204,12 +204,12 @@ class AgNewYearLogo extends StatelessWidget {
       child: Stack(clipBehavior: Clip.none, children: [
         child,
         Positioned(
-          left: -size * 0.2,
-          top: -size * 0.3,
+          left: -size * 0.1,
+          top: -size * 0.5,
           child: Transform.rotate(
-            angle: -0.38,
+            angle: -0.14,
             child: SvgPicture.asset('assets/icons/newyear/santa_hat.svg',
-                width: size * 0.72),
+                width: size * 1.1),
           ),
         ),
       ]),
