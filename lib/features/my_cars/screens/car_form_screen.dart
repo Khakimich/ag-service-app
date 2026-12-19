@@ -241,7 +241,7 @@ class _CarFormScreenState extends State<CarFormScreen> {
                           ),
                           Padding(
                             padding: const EdgeInsets.only(left: 4, top: 6),
-                            child: Text(tr('17 символов без букв I, O и Q'),
+                            child: Text(tr('VIN — 17 символов. Нет VIN? Введите номер кузова, например NZE121-3123456'),
                                 style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)),
                           ),
                           const SizedBox(height: 12),
