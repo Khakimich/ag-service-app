@@ -124,7 +124,9 @@ class _CarFormScreenState extends State<CarFormScreen> {
   String? _vinValidator(String? value) {
     final vin = value?.trim() ?? '';
     if (vin.isEmpty) return null;
-    if (vin.length != 17) return tr('VIN должен содержать 17 символов');
+    // AG_FRAME1: японские и др. авто без VIN — номер кузова (FRAME), напр. NZE121-3123456
+    if (_isFrame(vin)) return null;
+    if (vin.length != 17) return tr('Введите VIN (17 символов) или номер кузова, например NZE121-3123456');
     if (RegExp(r'[IOQ]', caseSensitive: false).hasMatch(vin)) return tr('VIN не должен содержать I, O или Q');
     return null;
   }
@@ -226,12 +228,12 @@ class _CarFormScreenState extends State<CarFormScreen> {
                           _Field(
                             controller: _vinCtrl,
                             icon: _Ico.vin,
-                            label: tr('VIN-код'),
+                            label: tr('VIN или номер кузова'),
                             hint: 'JTHBW1GG7E2052333',
                             caps: TextCapitalization.characters,
-                            trailing: _VinBadge(length: _vinCtrl.text.trim().length),
+                            trailing: _VinBadge(length: _vinCtrl.text.trim().length, text: _vinCtrl.text.trim()),
                             formatters: [
-                              FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
+                              FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9-]')),
                               LengthLimitingTextInputFormatter(17),
                               _UpperCaseTextFormatter(),
                             ],
@@ -428,19 +430,25 @@ class _Field extends StatelessWidget {
   }
 }
 
+/// AG_FRAME1: номер кузова (FRAME) — модель-код и серийный номер, 6–17 символов.
+bool _isFrame(String v) =>
+    v.length >= 6 && v.length <= 17 && v.length != 17 &&
+    RegExp(r'^[A-Z0-9][A-Z0-9-]{4,15}$', caseSensitive: false).hasMatch(v);
+
 /// Счётчик VIN: серый → оранжевый → зелёный, когда введены все 17 символов.
 class _VinBadge extends StatelessWidget {
-  const _VinBadge({required this.length});
+  const _VinBadge({required this.length, this.text = ''});
   final int length;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final done = length == 17;
+    final done = length == 17 || (length > 0 && _isFrame(text));
     final color = done ? const Color(0xFF16A34A) : (length == 0 ? const Color(0xFF9CA3AF) : _orange);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(10)),
-      child: Text('$length/17', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: color)),
+      child: Text(done && length != 17 ? tr('кузов') : '$length/17', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: color)),
     );
   }
 }
