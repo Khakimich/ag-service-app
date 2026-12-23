@@ -1,3 +1,4 @@
+import 'package:audio_session/audio_session.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -75,6 +76,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   // Voice recording
   final AudioRecorder _audioRecorder = AudioRecorder();
+  Uint8List? _voicePreviewLoaded; // AG_IOSVOICE1
   final AudioPlayer _voicePreviewPlayer = AudioPlayer();
 
   StreamSubscription<Uint8List>? _voiceStreamSubscription;
@@ -2007,10 +2009,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         await _voicePreviewPlayer.seek(Duration.zero);
       }
 
-      if (_voicePreviewPlayer.audioSource == null) {
-        final uri = Uri.dataFromBytes(bytes, mimeType: 'audio/wav');
-
-        await _voicePreviewPlayer.setUrl(uri.toString());
+      // AG_IOSVOICE1: iOS не играет data:-ссылки — пишем во временный файл; звук — в основной динамик
+      if (!identical(_voicePreviewLoaded, bytes)) {
+        if (kIsWeb) {
+          final uri = Uri.dataFromBytes(bytes, mimeType: 'audio/wav');
+          await _voicePreviewPlayer.setUrl(uri.toString());
+        } else {
+          final f = File('${Directory.systemTemp.path}/ag_voice_${DateTime.now().millisecondsSinceEpoch}.wav');
+          await f.writeAsBytes(bytes, flush: true);
+          await _voicePreviewPlayer.setFilePath(f.path);
+        }
+        _voicePreviewLoaded = bytes;
+      }
+      if (!kIsWeb) {
+        try {
+          final session = await AudioSession.instance;
+          await session.configure(const AudioSessionConfiguration.music());
+          await session.setActive(true);
+        } catch (_) {}
       }
 
       if (mounted) {
@@ -3845,6 +3861,14 @@ class _ChatVoiceMessageState extends State<_ChatVoiceMessage> {
 
       if (_player.processingState == ProcessingState.completed) {
         await _player.seek(Duration.zero);
+      }
+
+      if (!kIsWeb) {
+        try { // AG_IOSVOICE1
+          final session = await AudioSession.instance;
+          await session.configure(const AudioSessionConfiguration.music());
+          await session.setActive(true);
+        } catch (_) {}
       }
 
       if (_player.audioSource == null) {

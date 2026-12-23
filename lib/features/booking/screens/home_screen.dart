@@ -273,11 +273,20 @@ class _HomeScreenState extends State<HomeScreen>
         tile(
           onTap: openProfile,
           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFD7B8), Color(0xFFFFB27A)]),
-          child: Center(
-            child: letter.isNotEmpty
-                ? Text(letter, style: const TextStyle(color: Color(0xFF8A3B00), fontSize: 18, fontWeight: FontWeight.w900))
-                : const Icon(Icons.person_rounded, color: Color(0xFF8A3B00), size: 24),
-          ),
+          child: Builder(builder: (_) { // AG_AVATAR1: фото профиля на главной
+            final fallback = Center(
+              child: letter.isNotEmpty
+                  ? Text(letter, style: const TextStyle(color: Color(0xFF8A3B00), fontSize: 18, fontWeight: FontWeight.w900))
+                  : const Icon(Icons.person_rounded, color: Color(0xFF8A3B00), size: 24),
+            );
+            final av = (auth.user?.avatarUrl ?? '').toString().trim();
+            if (av.isEmpty) return fallback;
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.network(av, key: ValueKey(av), width: 44, height: 44, fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => fallback),
+            );
+          }),
         ),
       ]),
       const SizedBox(height: 14),
