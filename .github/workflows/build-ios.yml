@@ -63,7 +63,14 @@ jobs:
       - name: Сборка IPA
         run: |
           set -o pipefail
-          xcode-project build-ipa --workspace ios/Runner.xcworkspace --scheme Runner | tail -n 80
+          if ! xcode-project build-ipa --workspace ios/Runner.xcworkspace --scheme Runner > "$RUNNER_TEMP/build.out" 2>&1; then
+            echo "===== ОШИБКИ СБОРКИ ====="
+            grep -hE "error:|Error:|Failed|FAILED|Exception|Unhandled" "$RUNNER_TEMP/build.out" /tmp/xcodebuild_logs/*.log 2>/dev/null | grep -v "Compiling\|ErrorUtil\|HTTPError" | sort -u | tail -n 60
+            echo "===== КОНЕЦ ЛОГА ====="
+            tail -n 40 /tmp/xcodebuild_logs/*.log 2>/dev/null || tail -n 40 "$RUNNER_TEMP/build.out"
+            exit 1
+          fi
+          tail -n 20 "$RUNNER_TEMP/build.out"
 
       - name: Загрузка в App Store Connect (TestFlight)
         env:
