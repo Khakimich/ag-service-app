@@ -10,11 +10,11 @@ import 'repair_push.dart';
 FirebaseOptions get _firebaseOptions {
   if (Platform.isIOS) {
     return const FirebaseOptions(
-      apiKey: 'AIzaSyBlhgdETy1osIHPb9bxSR9d3yyzKz2gbx8',
-      appId: '1:854397099001:ios:2de5ade5e7afefc854bb28',
-      messagingSenderId: '854397099001',
-      projectId: 'm-service-6f8d7',
-      storageBucket: 'm-service-6f8d7.firebasestorage.app',
+      apiKey: 'AIzaSyAgP6PPNmSaKrMTqKzUyXEMCj5dgNYbccg',
+      appId: '1:900012233834:ios:4629598ec7e97a335ae613',
+      messagingSenderId: '900012233834',
+      projectId: 'ag-service-afe64', // AG_IOS1: тот же проект, что у Android и сервера
+      storageBucket: 'ag-service-afe64.firebasestorage.app',
       iosBundleId: 'com.avtogrom.mobile',
     );
   }
