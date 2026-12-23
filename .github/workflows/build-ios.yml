@@ -87,6 +87,13 @@ jobs:
           fi
           tail -n 20 "$RUNNER_TEMP/build.out"
 
+      - name: Проверка разрешений (push)
+        continue-on-error: true
+        run: |
+          APP=$(ls -d build/ios/xcarchive/*.xcarchive/Products/Applications/*.app | head -1)
+          echo "== entitlements подписанного приложения =="; codesign -d --entitlements :- "$APP" 2>/dev/null
+          echo "== entitlements профиля =="; security cms -D -i "$APP/embedded.mobileprovision" | plutil -extract Entitlements xml1 -o - -
+
       - name: Загрузка в App Store Connect (TestFlight)
         env:
           APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
