@@ -72,7 +72,22 @@ class NotificationsService {
       print('User granted permission: ${settings.authorizationStatus}');
 
       // 4. Retrieve FCM token
-      _fcmToken = await messaging.getToken().timeout(const Duration(seconds: 20)); // AG_FIX4
+      // AG_IOSPUSH1: на iPhone FCM-токен выдаётся только после APNs-токена — ждём его и повторяем
+      for (var i = 0; i < 20 && _fcmToken == null; i++) {
+        try {
+          if (!kIsWeb && Platform.isIOS) {
+            final apns = await messaging.getAPNSToken();
+            if (apns == null) {
+              await Future.delayed(const Duration(seconds: 3));
+              continue;
+            }
+          }
+          _fcmToken = await messaging.getToken().timeout(const Duration(seconds: 20)); // AG_FIX4
+        } catch (e) {
+          debugPrint('[Notifications Service] getToken retry $i: $e');
+          await Future.delayed(const Duration(seconds: 3));
+        }
+      }
       if (_repo.hasToken) unawaited(registerDeviceToken()); // AG_FIX4
       print('[Notifications Service] FCM Token: $_fcmToken');
 
