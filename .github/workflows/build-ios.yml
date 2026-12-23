@@ -38,6 +38,12 @@ jobs:
           echo "ASC_KEY_ID=$KEY_ID" >> "$GITHUB_ENV"
           echo "ASC_ISSUER_ID=$ISSUER_ID" >> "$GITHUB_ENV"
 
+      - name: Шрифт Roboto
+        run: |
+          mkdir -p assets/fonts
+          [ -s assets/fonts/Roboto.ttf ] || curl -fL -o assets/fonts/Roboto.ttf \
+            "https://github.com/google/fonts/raw/main/ofl/roboto/Roboto%5Bwdth,wght%5D.ttf"
+
       - name: Подготовка Flutter
         run: |
           flutter pub get
