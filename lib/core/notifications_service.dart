@@ -35,8 +35,12 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 class NotificationsService {
-  NotificationsService(this._repo);
+  NotificationsService(this._repo) { instance = this; }
   final NotificationsRepository _repo;
+  // AG_PUSHDIAG1: диагностика push (долгое нажатие на «Версия» в профиле)
+  static NotificationsService? instance;
+  static final Map<String, String> diag = {};
+  String? get fcmToken => _fcmToken;
 
   String? _fcmToken;
 
@@ -70,6 +74,7 @@ class NotificationsService {
       );
 
       print('User granted permission: ${settings.authorizationStatus}');
+      diag['Разрешение'] = settings.authorizationStatus.name;
 
       // 4. Retrieve FCM token
       // AG_IOSPUSH1: на iPhone FCM-токен выдаётся только после APNs-токена — ждём его и повторяем
@@ -77,6 +82,7 @@ class NotificationsService {
         try {
           if (!kIsWeb && Platform.isIOS) {
             final apns = await messaging.getAPNSToken();
+            diag['APNs-токен'] = apns == null ? 'нет (попытка ${i + 1})' : 'есть';
             if (apns == null) {
               await Future.delayed(const Duration(seconds: 3));
               continue;
@@ -85,9 +91,11 @@ class NotificationsService {
           _fcmToken = await messaging.getToken().timeout(const Duration(seconds: 20)); // AG_FIX4
         } catch (e) {
           debugPrint('[Notifications Service] getToken retry $i: $e');
+          diag['Ошибка токена'] = '$e';
           await Future.delayed(const Duration(seconds: 3));
         }
       }
+      diag['FCM-токен'] = _fcmToken == null ? 'нет' : 'есть';
       if (_repo.hasToken) unawaited(registerDeviceToken()); // AG_FIX4
       print('[Notifications Service] FCM Token: $_fcmToken');
 
@@ -106,12 +114,13 @@ class NotificationsService {
 
     } catch (e) {
       debugPrint('[Notifications Service] push setup failed: $e'); // AG_FIX4
+      diag['Ошибка настройки'] = '$e';
     }
   }
 
   // Register token to backend
   Future<void> registerDeviceToken() async {
-    if (_fcmToken == null) return;
+    if (_fcmToken == null) { diag['Сервер'] = 'нет FCM-токена'; return; }
     RepairPush.sync();
     try {
       final platform = kIsWeb
@@ -122,7 +131,9 @@ class NotificationsService {
 
       await _repo.registerToken(_fcmToken!, platform);
       print('[Notifications Service] Token registered successfully on backend.');
+      diag['Сервер'] = 'токен сохранён ${DateTime.now().toString().substring(11, 19)}';
     } catch (e) {
+      diag['Сервер'] = 'ошибка: $e';
       print('[Notifications Service] Failed to register token: $e');
     }
   }

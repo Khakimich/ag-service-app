@@ -1,6 +1,8 @@
 import 'package:mobile/core/update_checker.dart'; // AG_FIX1
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../../core/notifications_service.dart'; // AG_PUSHDIAG1
 import '../../profile/screens/documents_screen.dart';
 import '../../profile/screens/feedback_sheet.dart'; // AG_FEEDBACK1
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -623,7 +625,9 @@ class _AppVersionFooterState extends State<_AppVersionFooter> {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
+          GestureDetector( // AG_PUSHDIAG1: долгое нажатие — диагностика push
+            onLongPress: () => _showPushDiag(context),
+            child: Text(
             trf('Версия {0}', [_version]),
             style: TextStyle(
               color: secondary.withValues(alpha: 0.75),
@@ -631,9 +635,24 @@ class _AppVersionFooterState extends State<_AppVersionFooter> {
               fontWeight: FontWeight.w500,
             ),
           ),
+          ),
         ],
       ),
     );
+  }
+
+  void _showPushDiag(BuildContext context) {
+    final svc = NotificationsService.instance;
+    String text() => NotificationsService.diag.entries.map((e) => '${e.key}: ${e.value}').join('\n');
+    showDialog(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setS) => AlertDialog(
+      title: const Text('Push-уведомления'),
+      content: SelectableText(text().isEmpty ? 'Нет данных' : text()),
+      actions: [
+        TextButton(onPressed: () async { await svc?.registerDeviceToken(); setS(() {}); }, child: const Text('Повторить')),
+        TextButton(onPressed: () { final t = svc?.fcmToken; if (t != null) Clipboard.setData(ClipboardData(text: t)); Navigator.pop(ctx); }, child: const Text('Копировать токен')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+      ],
+    )));
   }
 }
 
