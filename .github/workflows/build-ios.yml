@@ -8,7 +8,7 @@ on:
 
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-15-intel # arm64-серверы GitHub перегружены
     timeout-minutes: 60
     env:
       TEAM_ID: 59D9R4XQ7S
