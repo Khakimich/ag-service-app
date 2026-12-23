@@ -64,5 +64,17 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Приложение добавляет запись на обслуживание в ваш календарь.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Приложение добавляет запись на обслуживание в ваш календарь.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Приложение добавляет запись на обслуживание в ваш календарь.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Геолокация нужна, чтобы показать ближайший автосервис и маршрут до него.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Геолокация нужна, чтобы показать ближайший автосервис и маршрут до него.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Доступ к контактам нужен, чтобы выбрать номер телефона.</string>
 </dict>
 </plist>
