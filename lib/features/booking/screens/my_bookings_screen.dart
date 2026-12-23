@@ -14,6 +14,7 @@ import '../../../core/theme.dart';
 import '../../../models/booking_with_details.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../providers/booking_flow_provider.dart';
+import '../data/booking_repository.dart'; // AG_REBOOK1
 import '../providers/my_bookings_provider.dart';
 import '../../chat/data/chat_repository.dart';
 import '../../../core/i18n.dart'; // AG_I18N1
@@ -148,7 +149,23 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     }
   }
 
-  void _repeatBooking(BuildContext context, BookingWithDetails booking) {
+  // AG_REBOOK1: если услуги из старой записи больше нет — открываем каталог вместо ошибки
+  Future<void> _repeatBooking(BuildContext context, BookingWithDetails booking) async {
+    var ok = booking.service.id.isNotEmpty;
+    if (ok) {
+      try {
+        await context.read<BookingRepository>().serviceDetail(booking.service.id);
+      } catch (_) {
+        ok = false;
+      }
+    }
+    if (!context.mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Эта услуга изменилась — выберите её заново в каталоге.'))));
+      context.push('/services');
+      return;
+    }
     context.read<BookingFlowProvider>().reset();
     context.read<BookingFlowProvider>().selectService(booking.service);
     context.push('/booking/specialist');

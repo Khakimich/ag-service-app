@@ -29,8 +29,9 @@ class BookingRepository {
 
   Future<ServiceDetail> serviceDetail(String id) async {
     final data = await _api.get('/api/services/$id') as Map<String, dynamic>;
+    if (data['service'] is! Map) throw Exception('Услуга не найдена'); // AG_REBOOK1
     final service = Service.fromJson(data['service'] as Map<String, dynamic>);
-    final specialists = (data['specialists'] as List<dynamic>)
+    final specialists = (data['specialists'] as List<dynamic>? ?? [])
         .map((e) => Specialist.fromJson(e as Map<String, dynamic>))
         .toList(growable: false);
     final workExamples = (data['work_examples'] as List<dynamic>? ?? [])
