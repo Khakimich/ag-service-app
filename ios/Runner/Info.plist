@@ -45,5 +45,24 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- AG_IOS2: разрешения и настройки для App Store -->
+	<key>NSCameraUsageDescription</key>
+	<string>Камера нужна, чтобы сфотографировать автомобиль или документы для мастера и сканировать QR-коды.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Доступ к фото нужен, чтобы отправить мастеру снимки автомобиля из галереи.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Разрешите сохранять фото и видео приёмки автомобиля в галерею.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Микрофон нужен для голосовых сообщений в чате с автосервисом.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Геопозиция нужна, чтобы показать дорогу до автосервиса и отправить ваше местоположение эвакуатору.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID позволяет быстро и безопасно входить в приложение.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>
