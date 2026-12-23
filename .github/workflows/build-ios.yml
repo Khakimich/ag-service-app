@@ -41,42 +41,47 @@ jobs:
       - name: Подготовка Flutter
         run: |
           flutter pub get
-          # номер сборки должен расти с каждой загрузкой
           flutter build ios --release --config-only --build-number=$((100 + ${{ github.run_number }}))
 
-      - name: Архив (подпись автоматически)
+      - name: Подпись App Store (сертификат и профиль)
+        env:
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.IOS_DIST_CERTIFICATE_KEY }}
         run: |
-          set -o pipefail
-          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
-            -archivePath "$RUNNER_TEMP/Runner.xcarchive" -destination 'generic/platform=iOS' \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            archive | tail -n 60
+          [ -n "$CERTIFICATE_PRIVATE_KEY" ] || { echo "::error::Нет секрета IOS_DIST_CERTIFICATE_KEY"; exit 1; }
+          pip3 install --quiet --break-system-packages codemagic-cli-tools || pip3 install --quiet codemagic-cli-tools
+          keychain initialize
+          # найдёт или создаст сертификат Apple Distribution и профиль App Store (устройства не нужны)
+          app-store-connect fetch-signing-files com.avtogrom.mobile \
+            --type IOS_APP_STORE --create \
+            --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
+          keychain add-certificates
+          xcode-project use-profiles
 
-      - name: Загрузка в App Store Connect
+      - name: Сборка IPA
         run: |
           set -o pipefail
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
-            <key>teamID</key><string>$TEAM_ID</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>uploadSymbols</key><true/>
-          </dict></plist>
-          EOF
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 60
+          xcode-project build-ipa --workspace ios/Runner.xcworkspace --scheme Runner | tail -n 80
+
+      - name: Загрузка в App Store Connect (TestFlight)
+        env:
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          echo "IPA: $IPA"
+          app-store-connect publish --path "$IPA"
           echo "### ✅ Сборка $((100 + ${{ github.run_number }})) загружена в App Store Connect → TestFlight" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ag-service-ios
+          path: build/ios/ipa/*.ipa
+          retention-days: 14
 
       - name: Удалить ключ
         if: always()
