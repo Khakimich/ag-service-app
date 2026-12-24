@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:audio_session/audio_session.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -810,7 +811,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     // Во вкладке «Чат» возвращаться некуда, стрелка нужна только
     // когда чат открыт отдельным экраном.
-    final showBack = widget.bottomInset == 0 && Navigator.of(context).canPop();
+    const showBack = true; // AG_CHATBACK1: на iPhone нет системной кнопки «Назад»
 
     return Scaffold(
       backgroundColor: _M5.bg(context),
@@ -830,10 +831,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               ),
               child: Row(
                 children: [
-                  if (showBack) ...[
+                  if (showBack) ...[ // ignore: dead_code
                     IconButton(
                       tooltip: tr('Назад'),
-                      onPressed: () => Navigator.of(context).maybePop(),
+                      onPressed: () { // AG_CHATBACK1
+                        if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop();
+                        } else {
+                          GoRouter.of(context).go('/');
+                        }
+                      },
                       icon: const Icon(Icons.arrow_back_rounded),
                     ),
                     const SizedBox(width: 4),

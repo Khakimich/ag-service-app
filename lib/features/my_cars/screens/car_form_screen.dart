@@ -538,7 +538,7 @@ Future<List<_Brand>> _loadBrands() async {
     final raw = await rootBundle.loadString('assets/car_logos/data.json');
     final list = (jsonDecode(raw) as List)
         .whereType<Map>()
-        .map((e) => _Brand((e['name'] ?? '').toString(), (e['slug'] ?? '').toString()))
+        .map((e) => _Brand((e['name'] ?? '').toString().replaceAll('Š', 'S').replaceAll('š', 's'), (e['slug'] ?? '').toString())) // AG_SKODA1
         .where((b) => b.name.isNotEmpty && b.slug.isNotEmpty)
         .toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
@@ -656,7 +656,7 @@ class _BrandSheetState extends State<_BrandSheet> {
     final q = _q.text.trim().toLowerCase();
     if (q.isEmpty) return _all;
     final alias = _ruAlias.entries.where((e) => e.key.startsWith(q)).map((e) => e.value).toSet();
-    return _all.where((b) => b.name.toLowerCase().contains(q) || alias.contains(b.slug)).toList();
+    return _all.where((b) => b.name.toLowerCase().contains(q) || b.slug.contains(q.replaceAll(' ', '-')) || alias.contains(b.slug)).toList(); // AG_SKODA1
   }
 
   @override
