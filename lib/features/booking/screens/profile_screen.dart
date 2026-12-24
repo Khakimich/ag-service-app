@@ -366,13 +366,43 @@ class _UserView extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 26),
+              const SizedBox(height: 10),
+              TextButton( // AG_DELACC1
+                onPressed: () => _confirmDeleteAccount(context),
+                child: Text(tr('Удалить аккаунт'),
+                    style: const TextStyle(color: Color(0xFFE5484D), fontWeight: FontWeight.w600, fontSize: 14)),
+              ),
+              const SizedBox(height: 16),
               const _AppVersionFooter(),
             ],
           ),
         ),
       ),
     );
+  }
+}
+
+Future<void> _confirmDeleteAccount(BuildContext context) async { // AG_DELACC1
+  final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+    title: Text(tr('Удалить аккаунт?')),
+    content: Text(tr('Будут удалены ваши личные данные: имя, телефон, email, фото профиля, автомобили и бонусы. Вход в этот аккаунт станет невозможен. Действие нельзя отменить.')),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Отмена'))),
+      TextButton(onPressed: () => Navigator.pop(ctx, true),
+          child: Text(tr('Удалить'), style: const TextStyle(color: Color(0xFFE5484D), fontWeight: FontWeight.w700))),
+    ],
+  ));
+  if (ok != true || !context.mounted) return;
+  try {
+    await context.read<AuthProvider>().deleteAccount();
+    if (context.mounted) {
+      context.read<MyBookingsProvider>().clear();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Аккаунт удалён'))));
+    }
+  } catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trf('Не удалось удалить аккаунт: {0}', ['$e']))));
+    }
   }
 }
 

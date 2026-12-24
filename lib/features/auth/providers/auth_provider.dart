@@ -385,6 +385,12 @@ class AuthProvider extends ChangeNotifier {
     );
   }
 
+  // AG_DELACC1: удаление аккаунта (требование App Store 5.1.1)
+  Future<void> deleteAccount() async {
+    await _api.post('/api/ag/account/delete', {'confirm': true});
+    await logout();
+  }
+
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
 
